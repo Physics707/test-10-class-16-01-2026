@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест по физике: Электроемкость</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a25;
+            --text-primary: #e0e0e0;
+            --text-secondary: #8888a0;
+            --neon-cyan: #00f5ff;
+            --neon-cyan-glow: 0 0 10px #00f5ff, 0 0 20px #00f5ff, 0 0 40px #00f5ff;
+            --neon-pink: #ff0080;
+            --neon-pink-glow: 0 0 10px #ff0080, 0 0 20px #ff0080;
+            --border-color: #2a2a3a;
+            --danger: #ff4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 0 3px rgba(0, 245, 255, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238888a0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-primary.active {
+            background: transparent;
+            color: var(--neon-cyan);
+            border: 2px solid var(--neon-cyan);
+            box-shadow: var(--neon-cyan-glow);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--neon-cyan), #0088aa);
+            color: var(--bg-primary);
+            border: none;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--neon-cyan-glow);
+        }
+
+        .disclaimer {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--neon-pink);
+        }
+
+        .disclaimer h3 {
+            color: var(--neon-pink);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .disclaimer ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .disclaimer li {
+            padding: 6px 0;
+            padding-left: 24px;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .disclaimer li::before {
+            content: "⚠";
+            position: absolute;
+            left: 0;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-card);
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .timer-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+            border-radius: 3px;
+            transition: width 1s linear;
+        }
+
+        .timer-progress.warning {
+            background: var(--danger);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .question-number {
+            color: var(--neon-cyan);
+            font-weight: 600;
+        }
+
+        .timer-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .timer-text.warning {
+            color: var(--danger);
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            margin-bottom: 28px;
+            line-height: 1.7;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            border-color: var(--text-secondary);
+        }
+
+        .option.selected {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 245, 255, 0.05);
+            box-shadow: var(--neon-cyan-glow);
+            color: var(--neon-cyan);
+        }
+
+        .input-answer {
+            margin-bottom: 30px;
+        }
+
+        .input-answer input {
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .input-answer input::-webkit-outer-spin-button,
+        .input-answer input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .input-answer input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .result-card {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .result-info {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .result-details {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: var(--text-secondary);
+        }
+
+        .result-value {
+            font-weight: 600;
+        }
+
+        .cheating-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .cheating-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .cheating-title {
+            color: var(--danger);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .cheating-text {
+            color: var(--text-secondary);
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            margin-top: 20px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--neon-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .question-text {
+                font-size: 1rem;
+            }
+
+            .result-score {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Экран регистрации -->
+        <div id="screen-register" class="screen active">
+            <h1>Тест: Электроемкость и конденсаторы</h1>
+            
+            <div class="disclaimer">
+                <h3>Важная информация</h3>
+                <ul>
+                    <li>На каждый вопрос даётся 90 секунд</li>
+                    <li>Всего 10 вопросов: 5 теоретических и 5 расчётных</li>
+                    <li>Переключение на другую вкладку или сворачивание окна приведёт к завершению теста</li>
+                    <li>Вернуться к предыдущему вопросу нельзя</li>
+                    <li>Результаты отправляются автоматически</li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label for="student-name">Фамилия и имя</label>
+                <input type="text" id="student-name" placeholder="Введите ФИ" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="student-class">Класс</label>
+                <select id="student-class">
+                    <option value="">Выберите класс</option>
+                    <option value="10Б">10Б</option>
+                    <option value="10Г">10Г</option>
+                    <option value="10Д">10Д</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="student-variant">Вариант</label>
+                <select id="student-variant">
+                    <option value="">Выберите вариант</option>
+                    <option value="1">Вариант 1</option>
+                    <option value="2">Вариант 2</option>
+                </select>
+            </div>
+
+            <button class="btn btn-start" id="btn-start" disabled>Начать тест</button>
+        </div>
+
+        <!-- Экран теста -->
+        <div id="screen-test" class="screen">
+            <div class="timer-bar">
+                <div class="timer-progress" id="timer-progress"></div>
+            </div>
+
+            <div class="question-header">
+                <span class="question-number" id="question-number">Вопрос 1 из 10</span>
+                <span class="timer-text" id="timer-text">01:30</span>
+            </div>
+
+            <div class="question-text" id="question-text"></div>
+
+            <div class="options" id="options-container"></div>
+            <div class="input-answer" id="input-container" style="display: none;">
+                <input type="number" id="numeric-answer" placeholder="Введите целое число">
+            </div>
+
+            <button class="btn btn-primary" id="btn-next">Далее</button>
+        </div>
+
+        <!-- Экран результатов -->
+        <div id="screen-result" class="screen">
+            <div class="result-card">
+                <div class="result-icon">📊</div>
+                <div class="result-score" id="result-score">0/10</div>
+                <div class="result-info">Тест завершён</div>
+                
+                <div class="result-details">
+                    <div class="result-row">
+                        <span class="result-label">Ученик</span>
+                        <span class="result-value" id="result-name"></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Класс</span>
+                        <span class="result-value" id="result-class"></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Вариант</span>
+                        <span class="result-value" id="result-variant"></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Статус</span>
+                        <span class="result-value" id="result-status"></span>
+                    </div>
+                </div>
+
+                <div class="loading" id="sending-status">
+                    <div class="spinner"></div>
+                    <span>Отправка результатов...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран античита -->
+        <div id="screen-cheating" class="screen">
+            <div class="cheating-screen">
+                <div class="cheating-icon">🚫</div>
+                <h2 class="cheating-title">Тест прерван</h2>
+                <p class="cheating-text">Обнаружен выход из окна теста.<br>Попытка засчитана как недействительная.</p>
+                
+                <div class="loading" id="cheating-status">
+                    <div class="spinner"></div>
+                    <span>Отправка результатов...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // КОНФИГУРАЦИЯ - УКАЖИТЕ URL ВАШЕГО GOOGLE APPS SCRIPT
+        // ============================================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz116MuNwD5NON93ESWxIOqvq3VpsivzNl9H326gv7XOIpEVW3eh1pST3G7v5K2fd3d/exec';
+
+        // ============================================
+        // БАНК ВОПРОСОВ
+        // ============================================
+        const questionsBank = {
+            1: {
+                theoretical: [
+                    {
+                        text: "Что характеризует электроёмкость конденсатора?",
+                        options: [
+                            "Способность накапливать электрический заряд",
+                            "Силу тока в цепи",
+                            "Напряжение на обкладках",
+                            "Сопротивление проводника"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        text: "В каких единицах измеряется электроёмкость в СИ?",
+                        options: [
+                            "Кулон (Кл)",
+                            "Вольт (В)",
+                            "Фарад (Ф)",
+                            "Ом (Ом)"
+                        ],
+                        correct: 2
+                    },
+                    {
+                        text: "Как изменится ёмкость плоского конденсатора при увеличении расстояния между обкладками в 2 раза?",
+                        options: [
+                            "Увеличится в 2 раза",
+                            "Уменьшится в 2 раза",
+                            "Не изменится",
+                            "Увеличится в 4 раза"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        text: "Что происходит с общей ёмкостью при последовательном соединении конденсаторов?",
+                        options: [
+                            "Увеличивается",
+                            "Уменьшается",
+                            "Не изменяется",
+                            "Становится равной нулю"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        text: "Какая физическая величина одинакова для конденсаторов, соединённых последовательно?",
+                        options: [
+                            "Напряжение",
+                            "Ёмкость",
+                            "Заряд",
+                            "Энергия"
+                        ],
+                        correct: 2
+                    }
+                ],
+                calculation: [
+                    {
+                        text: "Конденсатор имеет заряд 6 мКл и напряжение 3 В. Чему равна его ёмкость в мФ?",
+                        answer: 2
+                    },
+                    {
+                        text: "Два конденсатора ёмкостью 4 мкФ и 4 мкФ соединены последовательно. Чему равна общая ёмкость в мкФ?",
+                        answer: 2
+                    },
+                    {
+                        text: "Площадь обкладок конденсатора 0,01 м², расстояние между ними 0,001 м, диэлектрическая проницаемость среды 1. Чему равна ёмкость в пФ? (ε₀ = 8,85·10⁻¹² Ф/м)",
+                        answer: 89
+                    },
+                    {
+                        text: "На конденсаторе ёмкостью 5 мкФ заряд 20 мкКл. Чему равно напряжение на конденсаторе в В?",
+                        answer: 4
+                    },
+                    {
+                        text: "Два конденсатора с ёмкостями 3 мкФ и 6 мкФ соединены последовательно. Заряд первого 12 мкКл. Чему равен заряд второго в мкКл?",
+                        answer: 12
+                    }
+                ]
+            },
+            2: {
+                theoretical: [
+                    {
+                        text: "От чего зависит ёмкость плоского конденсатора?",
+                        options: [
+                            "Только от заряда",
+                            "От площади обкладок и расстояния между ними",
+                            "Только от напряжения",
+                            "От силы тока"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        text: "В каких единицах измеряется электрический заряд в СИ?",
+                        options: [
+                            "Фарад (Ф)",
+                            "Вольт (В)",
+                            "Кулон (Кл)",
+                            "Ампер (А)"
+                        ],
+                        correct: 2
+                    },
+                    {
+                        text: "Как изменится ёмкость плоского конденсатора при увеличении площади обкладок в 3 раза?",
+                        options: [
+                            "Уменьшится в 3 раза",
+                            "Не изменится",
+                            "Увеличится в 3 раза",
+                            "Увеличится в 9 раз"
+                        ],
+                        correct: 2
+                    },
+                    {
+                        text: "Какая физическая величина одинакова для конденсаторов, соединённых параллельно?",
+                        options: [
+                            "Заряд",
+                            "Напряжение",
+                            "Ёмкость",
+                            "Энергия"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        text: "Как влияет диэлектрик на ёмкость конденсатора?",
+                        options: [
+                            "Уменьшает ёмкость",
+                            "Не влияет на ёмкость",
+                            "Увеличивает ёмкость",
+                            "Делает ёмкость равной нулю"
+                        ],
+                        correct: 2
+                    }
+                ],
+                calculation: [
+                    {
+                        text: "Конденсатор имеет заряд 8 мКл и напряжение 4 В. Чему равна его ёмкость в мФ?",
+                        answer: 2
+                    },
+                    {
+                        text: "Два конденсатора ёмкостью 6 мкФ и 3 мкФ соединены последовательно. Чему равна общая ёмкость в мкФ?",
+                        answer: 2
+                    },
+                    {
+                        text: "Площадь обкладок конденсатора 0,02 м², расстояние между ними 0,002 м, диэлектрическая проницаемость среды 2. Чему равна ёмкость в пФ? (ε₀ = 8,85·10⁻¹² Ф/м)",
+                        answer: 177
+                    },
+                    {
+                        text: "На конденсаторе ёмкостью 8 мкФ заряд 40 мкКл. Чему равно напряжение на конденсаторе в В?",
+                        answer: 5
+                    },
+                    {
+                        text: "Два конденсатора с ёмкостями 2 мкФ и 4 мкФ соединены последовательно. Заряд первого 8 мкКл. Чему равен заряд второго в мкКл?",
+                        answer: 8
+                    }
+                ]
+            }
+        };
+
+        // ============================================
+        // СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+        // ============================================
+        let state = {
+            studentName: '',
+            studentClass: '',
+            variant: 0,
+            currentQuestion: 0,
+            answers: [],
+            score: 0,
+            questions: [],
+            timeLeft: 90,
+            timerInterval: null,
+            testStarted: false,
+            testFinished: false,
+            isCheating: false
+        };
+
+        // ============================================
+        // DOM ЭЛЕМЕНТЫ
+        // ============================================
+        const screens = {
+            register: document.getElementById('screen-register'),
+            test: document.getElementById('screen-test'),
+            result: document.getElementById('screen-result'),
+            cheating: document.getElementById('screen-cheating')
+        };
+
+        const elements = {
+            studentName: document.getElementById('student-name'),
+            studentClass: document.getElementById('student-class'),
+            studentVariant: document.getElementById('student-variant'),
+            btnStart: document.getElementById('btn-start'),
+            timerProgress: document.getElementById('timer-progress'),
+            timerText: document.getElementById('timer-text'),
+            questionNumber: document.getElementById('question-number'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            inputContainer: document.getElementById('input-container'),
+            numericAnswer: document.getElementById('numeric-answer'),
+            btnNext: document.getElementById('btn-next'),
+            resultScore: document.getElementById('result-score'),
+            resultName: document.getElementById('result-name'),
+            resultClass: document.getElementById('result-class'),
+            resultVariant: document.getElementById('result-variant'),
+            resultStatus: document.getElementById('result-status'),
+            sendingStatus: document.getElementById('sending-status'),
+            cheatingStatus: document.getElementById('cheating-status')
+        };
+
+        // ============================================
+        // ФУНКЦИИ НАВИГАЦИИ
+        // ============================================
+        function showScreen(screenName) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[screenName].classList.add('active');
+        }
+
+        // ============================================
+        // ВАЛИДАЦИЯ ФОРМЫ
+        // ============================================
+        function validateForm() {
+            const nameValid = elements.studentName.value.trim().length >= 2;
+            const classValid = elements.studentClass.value !== '';
+            const variantValid = elements.studentVariant.value !== '';
+            
+            elements.btnStart.disabled = !(nameValid && classValid && variantValid);
+        }
+
+        elements.studentName.addEventListener('input', validateForm);
+        elements.studentClass.addEventListener('change', validateForm);
+        elements.studentVariant.addEventListener('change', validateForm);
+
+        // ============================================
+        // НАЧАЛО ТЕСТА
+        // ============================================
+        elements.btnStart.addEventListener('click', startTest);
+
+        function startTest() {
+            state.studentName = elements.studentName.value.trim();
+            state.studentClass = elements.studentClass.value;
+            state.variant = parseInt(elements.studentVariant.value);
+            state.testStarted = true;
+
+            // Формируем вопросы: сначала 5 теоретических, затем 5 расчётных
+            const variantQuestions = questionsBank[state.variant];
+            state.questions = [
+                ...variantQuestions.theoretical.map(q => ({...q, type: 'theoretical'})),
+                ...variantQuestions.calculation.map(q => ({...q, type: 'calculation'}))
+            ];
+
+            showScreen('test');
+            loadQuestion();
+            startTimer();
+            enableAntiCheat();
+        }
+
+        // Вопросы теперь идут в фиксированном порядке (без перемешивания)
+
+        // ============================================
+        // ЗАГРУЗКА ВОПРОСА
+        // ============================================
+        function loadQuestion() {
+            const q = state.questions[state.currentQuestion];
+            elements.questionNumber.textContent = `Вопрос ${state.currentQuestion + 1} из 10`;
+            elements.questionText.textContent = q.text;
+
+            // Сброс состояния кнопки
+            elements.btnNext.classList.remove('active');
+            state.selectedAnswer = null;
+
+            if (q.type === 'theoretical') {
+                elements.optionsContainer.style.display = 'flex';
+                elements.inputContainer.style.display = 'none';
+                elements.optionsContainer.innerHTML = '';
+
+                q.options.forEach((opt, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'option';
+                    div.textContent = opt;
+                    div.addEventListener('click', () => selectOption(idx, div));
+                    elements.optionsContainer.appendChild(div);
+                });
+            } else {
+                elements.optionsContainer.style.display = 'none';
+                elements.inputContainer.style.display = 'block';
+                elements.numericAnswer.value = '';
+                elements.numericAnswer.focus();
+            }
+
+            resetTimer();
+        }
+
+        // ============================================
+        // ВЫБОР ОТВЕТА
+        // ============================================
+        function selectOption(idx, element) {
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            element.classList.add('selected');
+            state.selectedAnswer = idx;
+            elements.btnNext.classList.add('active');
+        }
+
+        elements.numericAnswer.addEventListener('input', () => {
+            if (elements.numericAnswer.value.trim() !== '') {
+                elements.btnNext.classList.add('active');
+            } else {
+                elements.btnNext.classList.remove('active');
+            }
+        });
+
+        // ============================================
+        // КНОПКА ДАЛЕЕ
+        // ============================================
+        elements.btnNext.addEventListener('click', submitAnswer);
+
+        function submitAnswer() {
+            const q = state.questions[state.currentQuestion];
+            let isCorrect = false;
+
+            if (q.type === 'theoretical') {
+                if (state.selectedAnswer !== null) {
+                    isCorrect = state.selectedAnswer === q.correct;
+                }
+            } else {
+                const userAnswer = parseInt(elements.numericAnswer.value);
+                if (!isNaN(userAnswer)) {
+                    isCorrect = userAnswer === q.answer;
+                }
+            }
+
+            if (isCorrect) state.score++;
+
+            state.currentQuestion++;
+
+            if (state.currentQuestion >= 10) {
+                finishTest(false);
+            } else {
+                loadQuestion();
+            }
+        }
+
+        // ============================================
+        // ТАЙМЕР
+        // ============================================
+        function startTimer() {
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                updateTimerDisplay();
+
+                if (state.timeLeft <= 0) {
+                    submitAnswer();
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            state.timeLeft = 90;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.timeLeft / 60);
+            const secs = state.timeLeft % 60;
+            elements.timerText.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            const progress = (state.timeLeft / 90) * 100;
+            elements.timerProgress.style.width = `${progress}%`;
+
+            if (state.timeLeft <= 15) {
+                elements.timerText.classList.add('warning');
+                elements.timerProgress.classList.add('warning');
+            } else {
+                elements.timerText.classList.remove('warning');
+                elements.timerProgress.classList.remove('warning');
+            }
+        }
+
+        function stopTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        // ============================================
+        // АНТИЧИТ
+        // ============================================
+        function enableAntiCheat() {
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            window.addEventListener('blur', handleWindowBlur);
+        }
+
+        function handleVisibilityChange() {
+            if (document.hidden && state.testStarted && !state.testFinished) {
+                triggerAntiCheat();
+            }
+        }
+
+        function handleWindowBlur() {
+            if (state.testStarted && !state.testFinished) {
+                triggerAntiCheat();
+            }
+        }
+
+        function triggerAntiCheat() {
+            state.isCheating = true;
+            finishTest(true);
+        }
+
+        // ============================================
+        // ЗАВЕРШЕНИЕ ТЕСТА
+        // ============================================
+        function finishTest(cheating) {
+            if (state.testFinished) return;
+            state.testFinished = true;
+            stopTimer();
+
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('blur', handleWindowBlur);
+
+            if (cheating) {
+                showScreen('cheating');
+            } else {
+                elements.resultScore.textContent = `${state.score}/10`;
+                elements.resultName.textContent = state.studentName;
+                elements.resultClass.textContent = state.studentClass;
+                elements.resultVariant.textContent = `Вариант ${state.variant}`;
+                elements.resultStatus.textContent = 'Завершён';
+                showScreen('result');
+            }
+
+            sendResults(cheating);
+        }
+
+        // ============================================
+        // ОТПРАВКА РЕЗУЛЬТАТОВ
+        // ============================================
+        async function sendResults(cheating) {
+            const data = {
+                name: state.studentName,
+                class: state.studentClass,
+                variant: state.variant,
+                score: state.score,
+                attempt: cheating ? 'Попытка (античит)' : 'Завершён',
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const statusEl = cheating ? elements.cheatingStatus : elements.sendingStatus;
+                statusEl.innerHTML = '<span style="color: var(--neon-cyan);">✓ Результаты отправлены</span>';
+            } catch (error) {
+                const statusEl = cheating ? elements.cheatingStatus : elements.sendingStatus;
+                statusEl.innerHTML = '<span style="color: var(--danger);">✗ Ошибка отправки</span>';
+            }
+        }
+
+        // ============================================
+        // ПРЕДОТВРАЩЕНИЕ КОНТЕКСТНОГО МЕНЮ
+        // ============================================
+        document.addEventListener('contextmenu', e => e.preventDefault());
+    </script>
+</body>
+</html>
